@@ -172,6 +172,19 @@
         </div>
 
         <div class="form-section">
+          <h3 class="section-title">Skills</h3>
+          <div class="field-group">
+            <label for="skillInput">Skills <span class="field-hint">(press Enter or click Add)</span></label>
+            <div class="skills-input-row">
+              <input type="text" id="skillInput" placeholder="e.g. JavaScript" autocomplete="off" />
+              <button type="button" class="add-skill-btn" id="addSkillBtn">Add</button>
+            </div>
+            <div class="skills-chips" id="skillsChips"></div>
+            <input type="hidden" id="skills" />
+          </div>
+        </div>
+
+        <div class="form-section">
           <h3 class="section-title">About</h3>
           <div class="field-group">
             <label for="bio">Bio / Summary</label>

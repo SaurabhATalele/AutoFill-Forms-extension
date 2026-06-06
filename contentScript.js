@@ -29,8 +29,14 @@ function runAutofill(profile) {
     website:    ['website','web.?url','homepage','portfolio','url','site'],
     linkedin:   ['linkedin'],
     github:     ['github'],
-    bio:        ['bio','about','summary','description','profile','introduction','message','notes','comments','cover.?letter']
+    bio:        ['bio','about','summary','description','profile','introduction','message','notes','comments','cover.?letter'],
+    skills:     ['skills','skill.?set','expertise','competencies','technologies','tech.?stack']
   };
+
+  // Resolve skills array → comma-joined string for textarea/input fill
+  if (Array.isArray(profile.skills)) {
+    profile.skills = profile.skills.join(', ');
+  }
 
   const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(' ');
   const FULL_NAME_PATTERNS = ['full.?name','fullname','name','your.?name','complete.?name','applicant.?name'];

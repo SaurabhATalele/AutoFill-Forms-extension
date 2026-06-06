@@ -3,7 +3,7 @@
 const FIELDS = [
   'firstName','lastName','email','phone','dob',
   'address','city','state','zip','country',
-  'company','jobTitle','website','linkedin','github','bio'
+  'company','jobTitle','website','linkedin','github','bio','skills'
 ];
 
 // ── Tab switching ──────────────────────────────────────────────
@@ -19,14 +19,66 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
 function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+// ── Skills chip UI ─────────────────────────────────────────────
+function getSkills() {
+  const hidden = document.getElementById('skills');
+  return hidden.value ? hidden.value.split(',').map(s => s.trim()).filter(Boolean) : [];
+}
+
+function setSkills(arr) {
+  const hidden = document.getElementById('skills');
+  hidden.value = arr.join(',');
+  renderChips(arr);
+}
+
+function renderChips(arr) {
+  const container = document.getElementById('skillsChips');
+  container.innerHTML = '';
+  arr.forEach((skill, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'skill-chip';
+    chip.innerHTML = `${skill}<button class="chip-remove" data-index="${i}" title="Remove">×</button>`;
+    chip.querySelector('.chip-remove').addEventListener('click', () => {
+      const cur = getSkills();
+      cur.splice(i, 1);
+      setSkills(cur);
+    });
+    container.appendChild(chip);
+  });
+}
+
+function addSkill() {
+  const input = document.getElementById('skillInput');
+  const val = input.value.trim();
+  if (!val) return;
+  const cur = getSkills();
+  if (!cur.includes(val)) {
+    cur.push(val);
+    setSkills(cur);
+  }
+  input.value = '';
+  input.focus();
+}
+
+document.getElementById('addSkillBtn').addEventListener('click', addSkill);
+document.getElementById('skillInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addSkill(); }
+});
+
 // ── Load profile from storage ──────────────────────────────────
 function loadProfile() {
   chrome.storage.sync.get({ profile: {} }, ({ profile }) => {
-    // Populate form fields
-    FIELDS.forEach(key => {
+    // Populate simple form fields (skip 'skills', handled separately)
+    FIELDS.filter(k => k !== 'skills').forEach(key => {
       const el = document.getElementById(key);
       if (el && profile[key]) el.value = profile[key];
     });
+
+    // Load skills array
+    const skillsArr = Array.isArray(profile.skills) ? profile.skills
+      : (profile.skills ? profile.skills.split(',').map(s => s.trim()).filter(Boolean) : []);
+    setSkills(skillsArr);
+
     // Update summary in Autofill tab
     const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ');
     document.getElementById('sumName').textContent  = name  || '—';
@@ -43,10 +95,12 @@ function loadProfile() {
 // ── Save profile ───────────────────────────────────────────────
 document.getElementById('saveBtn').addEventListener('click', () => {
   const profile = {};
-  FIELDS.forEach(key => {
+  FIELDS.filter(k => k !== 'skills').forEach(key => {
     const el = document.getElementById(key);
     if (el) profile[key] = el.value.trim();
   });
+  // Save skills as an array
+  profile.skills = getSkills();
 
   chrome.storage.sync.set({ profile }, () => {
     showToast('toastProfile', '✓ Profile saved successfully!', 'success');
@@ -138,8 +192,14 @@ function injectAutofill(profile) {
     website:    ['website','web.?url','homepage','portfolio','url','site'],
     linkedin:   ['linkedin'],
     github:     ['github'],
-    bio:        ['bio','about','summary','description','profile','introduction','message','notes','comments','cover.?letter']
+    bio:        ['bio','about','summary','description','profile','introduction','message','notes','comments','cover.?letter'],
+    skills:     ['skills','skill.?set','expertise','competencies','technologies','tech.?stack']
   };
+
+  // Resolve skills array → comma-joined string for textarea/input fill
+  if (Array.isArray(profile.skills)) {
+    profile.skills = profile.skills.join(', ');
+  }
 
   // Derive full name variants
   const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(' ');
