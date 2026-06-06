@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "AutoFill Pro",
+  "description": "Smart form autofill with a full profile manager. Fill any web form in one click.",
+  "version": "2.0",
+  "icons": {
+    "48": "icons/icon48.webp",
+    "128": "icons/icon128.webp"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icons/icon48.webp",
+      "128": "icons/icon128.webp"
+    },
+    "default_title": "AutoFill Pro"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["contentScript.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
